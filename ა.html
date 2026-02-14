@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate Valentine 💎</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+ height:100vh;
+ overflow:hidden;
+ font-family:'Segoe UI',sans-serif;
+ background:black;
+ color:white;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+}
+
+/* 🌌 STARS */
+.stars{
+ position:fixed;
+ width:100%;
+ height:100%;
+ z-index:0;
+}
+.star{
+ position:absolute;
+ width:2px;
+ height:2px;
+ background:white;
+ animation:twinkle 2s infinite alternate;
+}
+@keyframes twinkle{
+ from{opacity:.3;}
+ to{opacity:1;}
+}
+
+/* 💎 CARD */
+.card{
+ position:relative;
+ z-index:10;
+ backdrop-filter:blur(25px);
+ background:rgba(255,255,255,0.08);
+ padding:50px;
+ border-radius:35px;
+ text-align:center;
+ width:90%;
+ max-width:500px;
+ box-shadow:0 0 80px rgba(255,20,147,.6);
+ transition:.5s;
+}
+
+h1{
+ font-size:30px;
+ margin-bottom:30px;
+ transition:.3s;
+}
+
+/* BUTTONS */
+.buttons{
+ display:flex;
+ gap:20px;
+ justify-content:center;
+ flex-wrap:wrap;
+}
+
+button{
+ font-size:20px;
+ padding:14px 35px;
+ border-radius:50px;
+ border:none;
+ cursor:pointer;
+ transition:.4s ease;
+ min-width:120px;
+}
+
+#yesBtn{
+ background:linear-gradient(45deg,#ff4d6d,#ff1493);
+ color:white;
+ box-shadow:0 0 25px rgba(255,20,147,.8);
+}
+
+#noBtn{
+ background:rgba(255,255,255,0.2);
+ color:white;
+}
+
+/* 💖 BIG FLOATING HEARTS */
+.heart{
+ position:fixed;
+ font-size:45px;
+ cursor:pointer;
+ animation:floatUp linear forwards;
+}
+@keyframes floatUp{
+ 0%{transform:translateY(100vh) scale(.8);opacity:1;}
+ 100%{transform:translateY(-10vh) scale(1.6);opacity:0;}
+}
+
+/* 💥 HEART EXPLOSION */
+.spark{
+ position:fixed;
+ width:6px;
+ height:6px;
+ border-radius:50%;
+ pointer-events:none;
+ animation:explode 1s ease-out forwards;
+}
+@keyframes explode{
+ 0%{transform:translate(0,0);opacity:1;}
+ 100%{transform:translate(var(--x),var(--y));opacity:0;}
+}
+
+/* 💘 FULLSCREEN YES */
+.fullscreenYes{
+ position:fixed !important;
+ top:0;
+ left:0;
+ width:100vw;
+ height:100vh;
+ border-radius:0 !important;
+ font-size:60px !important;
+ z-index:9999;
+}
+
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="card" id="card">
+ <h1 id="mainText">Liziko 💖 Will you be my Valentine?</h1>
+ <div class="buttons">
+   <button id="yesBtn">Yes ❤️</button>
+   <button id="noBtn">No 💔</button>
+ </div>
+</div>
+
+<script>
+
+/* 🌌 STARS */
+for(let i=0;i<200;i++){
+ const star=document.createElement("div");
+ star.className="star";
+ star.style.left=Math.random()*100+"%";
+ star.style.top=Math.random()*100+"%";
+ star.style.animationDuration=(1+Math.random()*2)+"s";
+ document.getElementById("stars").appendChild(star);
+}
+
+/* 💖 HEARTS */
+function createHeart(){
+ const heart=document.createElement("div");
+ heart.className="heart";
+ heart.innerHTML="💖";
+ heart.style.left=Math.random()*100+"vw";
+ heart.style.animationDuration=(5+Math.random()*4)+"s";
+
+ heart.addEventListener("click",(e)=>{
+   explode(e.clientX,e.clientY);
+   heart.remove();
+ });
+
+ document.body.appendChild(heart);
+ setTimeout(()=>heart.remove(),9000);
+}
+setInterval(createHeart,600);
+
+/* 💥 EXPLOSION */
+function explode(x,y){
+ for(let i=0;i<30;i++){
+  const spark=document.createElement("div");
+  spark.className="spark";
+  spark.style.left=x+"px";
+  spark.style.top=y+"px";
+  spark.style.background=`hsl(${Math.random()*360},100%,60%)`;
+
+  const angle=Math.random()*2*Math.PI;
+  const radius=60+Math.random()*100;
+
+  spark.style.setProperty("--x",Math.cos(angle)*radius+"px");
+  spark.style.setProperty("--y",Math.sin(angle)*radius+"px");
+
+  document.body.appendChild(spark);
+  setTimeout(()=>spark.remove(),1000);
+ }
+}
+
+const yesBtn=document.getElementById("yesBtn");
+const noBtn=document.getElementById("noBtn");
+const mainText=document.getElementById("mainText");
+
+let yesScale=1;
+let noClicks=0;
+
+const messages=[
+ "Are you sure? 🥺",
+ "Really? 💔",
+ "Think again 😢",
+ "Last chance 😭",
+ "Please? 💖",
+ "Don’t break my heart 💘",
+ "I’ll be sad 🥲",
+ "Still no? 😔",
+ "One more try 😅",
+ "Okay… this is awkward 😭"
+];
+
+/* 📉 NO CLICK */
+noBtn.addEventListener("click",()=>{
+ noClicks++;
+
+ let scale = 1 - (noClicks * 0.1);
+ if(scale < 0) scale = 0;
+ noBtn.style.transform = `scale(${scale})`;
+
+ if(noClicks <= messages.length){
+   mainText.innerText = messages[noClicks-1];
+ }
+
+ /* 💘 YES GROWS */
+ yesScale += 0.25;
+
+ if(yesScale >= 3){
+   yesBtn.classList.add("fullscreenYes");
+   yesBtn.innerHTML="CLICK ME ❤️";
+ }else{
+   yesBtn.style.transform=`scale(${yesScale})`;
+ }
+});
+
+/* 💍 YES CLICK */
+yesBtn.addEventListener("click",()=>{
+ document.getElementById("card").innerHTML=`
+ <h1 style="font-size:42px;">Liziko 😍💖</h1>
+ <p style="margin-top:20px;font-size:24px;">
+ Forever starts now 💞
+ </p>
+ <div style="font-size:90px;margin-top:20px;">💍</div>
+ `;
+});
+
+</script>
+
+</body>
+</html>
